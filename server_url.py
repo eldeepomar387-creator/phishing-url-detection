@@ -3,7 +3,7 @@ from flask import Flask, request, jsonify
 from url_features import extract
 
 app = Flask(__name__)
-model = joblib.load("model_url.pkl")
+models = joblib.load("models_url.pkl")   # dict: name -> model
 
 @app.after_request
 def add_headers(resp):
@@ -18,8 +18,13 @@ def predict():
     if request.method == "OPTIONS":
         return "", 204
     url = request.get_json()["url"]
-    pred = int(model.predict([extract(url)])[0])
-    return jsonify({"result": "Phishing" if pred == 1 else "Legit"})
+    feats = [extract(url)]
+    # NEW: answer from every model, not just one
+    results = {}
+    for name, model in models.items():
+        pred = int(model.predict(feats)[0])
+        results[name] = "Phishing" if pred == 1 else "Legit"
+    return jsonify({"results": results})
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)

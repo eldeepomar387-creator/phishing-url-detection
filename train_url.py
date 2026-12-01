@@ -22,18 +22,14 @@ models = {
     "KNN": KNeighborsClassifier(n_neighbors=5),
 }
 
-best_name, best_score = None, -1
 print(f"{'Model':22}{'Test acc':>10}{'CV mean':>10}")
 for name, model in models.items():
     model.fit(X_train, y_train)
     test_acc = accuracy_score(y_test, model.predict(X_test))
     cv = cross_val_score(model, X, y, cv=5).mean()
     print(f"{name:22}{test_acc:>10.3f}{cv:>10.3f}")
-    if cv > best_score:
-        best_name, best_score = name, cv
+    model.fit(X, y)   # final fit on all data
 
-print("\nBest model:", best_name)
-best = models[best_name]
-best.fit(X, y)
-joblib.dump(best, "model_url.pkl")
-print("Saved model_url.pkl")
+# NEW: save ALL 3 models (not only the best one)
+joblib.dump(models, "models_url.pkl")
+print("Saved models_url.pkl (3 models)")
